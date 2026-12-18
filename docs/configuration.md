@@ -30,12 +30,28 @@ All options below belong inside `options.vim`.
 | `defaultMode` | `"insert"` | Vim mode on startup and when switching chats; use `"normal"` to start in normal mode |
 | `sessionKey` | `"s"` | Single key to enter and leave session mode |
 | `modeIndicator` | `"full"` | Mode label in the prompt footer: `"full"` (`INSERT`, `NORMAL`, ...) or `"none"` to hide it |
+| `ime` | `"none"` | Sync the input method with the Vim mode: `"none"` or `"fcitx5"`. `"fcitx5"` deactivates fcitx5 outside insert mode and restores it when insert mode returns (requires `fcitx5-remote` on `PATH`) |
 | `diffView` | `"after"` | Starting edit/patch view: `"after"`, `"before"`, or `"diff"`; added/deleted files use the available side |
 | `keymapTimeout` | `500` | Milliseconds to wait for the rest of a custom mapping |
 | `keymaps` | `{}` | Custom mappings, grouped by mode |
 | `cursorStyles` | See below | Cursor appearance for each editing mode |
 | `debug` | `false` | Enable debug logging |
 | `debugPath` | `~/.cache/opencode/opencode-vim.log` | Debug log file |
+
+### Input method (fcitx5)
+
+Set `"ime": "fcitx5"` inside `options.vim` to keep fcitx5 in English while the prompt is in normal or visual mode. When leaving insert mode, the plugin remembers whether fcitx5 was active and calls `fcitx5-remote -c`; when insert mode returns, it calls `fcitx5-remote -o` if it was active before. This works around Chinese input methods swallowing normal-mode keys such as `i`, and applies to question forms and Vim being disabled as well.
+
+```json
+{
+  "plugins": [
+    {
+      "package": "opencode-vim@latest",
+      "options": { "vim": { "ime": "fcitx5" } }
+    }
+  ]
+}
+```
 
 ### Session key
 
