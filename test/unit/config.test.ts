@@ -7,3 +7,10 @@ test("modeIndicator defaults to full and ignores invalid values", () => {
   expect(createVimConfig({ modeIndicator: "full" }).modeIndicator).toBe("full")
   expect(createVimConfig({ modeIndicator: "invalid" }).modeIndicator).toBe("full")
 })
+
+test("ime defaults to none and accepts fcitx5", () => {
+  expect(createVimConfig({}).ime).toBe("none")
+  expect(createVimConfig({ vim: { ime: "fcitx5" } }).ime).toBe("fcitx5")
+  expect(createVimConfig({ ime: "fcitx5" }).ime).toBe("fcitx5")
+  expect(createVimConfig({ vim: { ime: "invalid" } }).ime).toBe("none")
+})

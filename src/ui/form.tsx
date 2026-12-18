@@ -202,5 +202,5 @@ export function createFormMode(context: Context, config: VimConfig, log: VimLog,
     return true
   }
 
-  return { handle, focus, paste }
+  return { handle, focus, paste, mode: state.mode }
 }

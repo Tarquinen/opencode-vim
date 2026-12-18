@@ -10,6 +10,7 @@ import { keyNotation } from "./vim/keys"
 import { createVimLog } from "./vim/log"
 import { displayToChar } from "./vim/map"
 import { createVimState, type VimMode } from "./vim/state"
+import { createFcitx5Sync } from "./vim/ime"
 import { createVimeeAdapter } from "./vim/vimee"
 import { VimStatus } from "./vim/status"
 import { SESSION_MODE, createSessionMode } from "./ui/session"
@@ -46,6 +47,7 @@ function VimHost(props: { context: Context }) {
   let dialogInput: typeof props.context.renderer.currentFocusedEditor = null
   const [saved, setSaved] = props.context.storage.store("state", { initial: { enabled: true } })
   const enabled = () => saved.enabled
+  const ime = config.ime === "fcitx5" ? createFcitx5Sync(log) : undefined
   const form = createFormMode(props.context, config, log, enabled)
   const editorContext = createEditorContext(props.context)
   let cursorMode = ""
@@ -61,6 +63,18 @@ function VimHost(props: { context: Context }) {
   )
   let pendingKeys: Array<KeyEvent | PasteEvent> | undefined
   let disposed = false
+
+  if (ime) {
+    createEffect(() => {
+      const mode =
+        props.context.keymap.mode.current() === "form"
+          ? form.mode()
+          : dialogFocused()
+            ? dialogState.mode()
+            : state.mode()
+      ime.setEnglish(enabled() && mode !== "insert")
+    })
+  }
 
   const removeStatus = props.context.ui.slot({
     prepend: "prompt.footer",
@@ -243,6 +257,7 @@ function VimHost(props: { context: Context }) {
     props.context.renderer.off("focused_editor", onFocus)
     vimee.cleanup()
     dialogVimee.cleanup()
+    void ime?.dispose()
     void clipboard.dispose()
     restoreCursor()
   })
