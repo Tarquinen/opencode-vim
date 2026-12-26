@@ -2,6 +2,23 @@ import assert from "node:assert/strict"
 import type { Fixture } from "../support/fixture"
 import { reader, readerContains } from "../support/screens"
 
+export async function readersOnly({ terminal }: Fixture) {
+  const { keys, type, screen } = terminal
+  await type("draft")
+  await keys("Escape")
+  await type("s")
+  await screen("native-prompt", (text) => text.includes("drafts") && !text.includes("NORMAL"))
+  await keys("C-x", "C")
+  await screen("browse", (text) => text.includes("SESSION"))
+  await keys("Enter")
+  await screen("read", (text) => readerContains(text, "one two"))
+  await type("v")
+  await screen("visual", (text) => text.includes("VISUAL"))
+  await keys("Escape", "Escape", "Escape")
+  await type(" still editable")
+  await screen("back", (text) => text.includes("drafts still editable"))
+}
+
 export async function messageReader({ terminal }: Fixture) {
   const { keys, type, screen, cursor } = terminal
   await type("original draft")

@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process"
-import { mkdir, mkdtemp, rm } from "node:fs/promises"
+import { mkdir, mkdtemp, realpath, rm } from "node:fs/promises"
 import { availableParallelism } from "node:os"
 import path from "node:path"
 import { runWithFixture, type Fixture, type FixtureSetup, type FixtureTimings } from "./support/fixture"
@@ -8,7 +8,7 @@ import { copySourcePlugin, packPlugin } from "./support/plugin"
 import { agentSwitching } from "./scenarios/agent-switching"
 import { dialogFocus, dialogMappings, dialogModeInheritance, dialogScope, promptDialog } from "./scenarios/dialog-focus"
 import { tabSwitching } from "./scenarios/tab-switching"
-import { messageReader, readerLayout } from "./scenarios/message-reader"
+import { messageReader, readerLayout, readersOnly } from "./scenarios/message-reader"
 import { subagentReader } from "./scenarios/subagent-reader"
 import { subagentMessages } from "./data/subagent"
 import {
@@ -179,6 +179,7 @@ const scenarios: Array<{
     setup: { vim: { keymaps: { normal: { "<Tab>": "x" } } } },
   },
   { name: "message-reader", run: messageReader, setup: { messages: readerMessages } },
+  { name: "readers-only", run: readersOnly, setup: { messages: readerMessages, vim: { readersOnly: true } } },
   { name: "reader-layout", run: readerLayout, setup: { messages: longReaderMessages } },
   { name: "subagent-reader", run: subagentReader, setup: { messages: subagentMessages } },
   {
@@ -384,7 +385,8 @@ const output = path.join(root, "test-results/e2e")
 await mkdir(output, { recursive: true })
 const artifacts = await mkdtemp(path.join(output, "run-"))
 await mkdir("/tmp/opencode", { recursive: true })
-const temporary = await mkdtemp("/tmp/opencode/vim-e2e-")
+// The shell API and the session must use the same location on macOS (/tmp -> /private/tmp).
+const temporary = await realpath(await mkdtemp("/tmp/opencode/vim-e2e-"))
 const results: Array<{
   name: string
   status: "passed" | "failed"

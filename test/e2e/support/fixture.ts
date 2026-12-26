@@ -159,7 +159,11 @@ export async function runWithFixture(options: Options, run: (fixture: Fixture) =
     command.push(opencode.binary, "--server", url, "--session", session.id, workspace)
     terminal.start(command, workspace)
     const initialMode =
-      options.vim?.modeIndicator === "none" ? "" : options.vim?.defaultMode === "normal" ? "NORMAL" : "INSERT"
+      options.vim?.readersOnly || options.vim?.modeIndicator === "none"
+        ? ""
+        : options.vim?.defaultMode === "normal"
+          ? "NORMAL"
+          : "INSERT"
     // OpenCode draws the prompt before it has loaded agents or the transcript; until then Enter
     // and session mode silently do nothing, so scenarios must not start typing yet.
     await terminal.screen(

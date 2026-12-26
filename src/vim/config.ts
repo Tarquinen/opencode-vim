@@ -7,6 +7,7 @@ export type VimCursorStyle = {
 }
 
 export type VimConfig = {
+  readersOnly: boolean
   defaultMode: VimMode
   diffView: DiffView
   sessionKey: string
@@ -19,6 +20,7 @@ export type VimConfig = {
 }
 
 export type VimOptions = {
+  readersOnly?: boolean
   defaultMode?: VimMode
   diffView?: DiffView
   sessionKey?: string
@@ -49,6 +51,7 @@ const DEFAULT_CURSOR_STYLES: Record<VimMode, VimCursorStyle> = {
 export function createVimConfig(options: unknown): VimConfig {
   const input = readOptions(options)
   return {
+    readersOnly: input.readersOnly ?? false,
     defaultMode: input.defaultMode ?? "insert",
     diffView: input.diffView ?? "after",
     sessionKey: input.sessionKey ?? "s",
@@ -73,6 +76,7 @@ function readOptions(options: unknown): VimOptions {
 
   const source = raw as Record<string, unknown>
   return {
+    readersOnly: source.readersOnly === true,
     defaultMode: isMode(source.defaultMode) ? source.defaultMode : undefined,
     diffView:
       source.diffView === "after" || source.diffView === "before" || source.diffView === "diff"

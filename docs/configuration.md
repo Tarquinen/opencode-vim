@@ -27,6 +27,7 @@ All options below belong inside `options.vim`.
 
 | Option | Default | Purpose |
 | --- | --- | --- |
+| `readersOnly` | `false` | Offer transcript browsing and readers without intercepting prompt, dialog, form or terminal input. |
 | `defaultMode` | `"insert"` | Vim mode on startup and when switching chats; use `"normal"` to start in normal mode |
 | `sessionKey` | `"s"` | Single key to enter and leave session mode |
 | `modeIndicator` | `"full"` | Mode label in the prompt footer: `"full"` (`INSERT`, `NORMAL`, ...) or `"none"` to hide it |
@@ -36,6 +37,15 @@ All options below belong inside `options.vim`.
 | `cursorStyles` | See below | Cursor appearance for each editing mode |
 | `debug` | `false` | Enable debug logging |
 | `debugPath` | `~/.cache/opencode/opencode-vim.log` | Debug log file |
+
+### Readers only
+
+Set `options.vim.readersOnly` to `true` if another editor handles your prompt.
+Choose **Browse conversation** in the command palette or press `<leader>Shift+C`.
+Remap `opencode-vim.browse` under `keybinds` in `cli.json`.
+Use `j` and `k` to choose an item, `Enter` to read it, and `Esc` to go back.
+The session key still exits browsing. In this mode it does not capture prompt
+keystrokes and the plugin does not register `/vim` or pane shortcuts.
 
 ### Session key
 
