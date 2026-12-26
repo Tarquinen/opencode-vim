@@ -27,6 +27,35 @@ export default Plugin.define({
 
 function VimHost(props: { context: Context }) {
   const config = createVimConfig(props.context.options)
+  if (config.readersOnly) {
+    const clipboard = createVimClipboard(props.context.renderer)
+    const session = createSessionMode(props.context, config, clipboard)
+    props.context.keymap.layer(() => ({
+      mode: "base",
+      commands: [
+        {
+          id: "opencode-vim.browse",
+          bind: "<leader>shift+c",
+          title: "Browse conversation",
+          group: "Vim",
+          palette: true,
+          enabled: () => props.context.ui.router.current().type === "session",
+          run() {
+            if (!session.active()) session.enter()
+          },
+        },
+      ],
+    }))
+    const removeStatus = props.context.ui.slot({
+      prepend: "prompt.footer",
+      render: () => (session.active() ? <session.Status /> : null),
+    })
+    onCleanup(() => {
+      removeStatus()
+      void clipboard.dispose()
+    })
+    return null
+  }
   const normalMappings = Object.keys(config.keymaps.normal ?? {})
   const log = createVimLog(config)
   const clipboard = createVimClipboard(props.context.renderer)
